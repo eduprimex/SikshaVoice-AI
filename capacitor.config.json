@@ -1,0 +1,14 @@
+{
+  "appId": "in.sikshavoice.app",
+  "appName": "SikshaVoice AI",
+  "webDir": "web/dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SikshaVoice AI</string>
+    <string name="title_activity_main">SikshaVoice AI</string>
+    <string name="package_name">in.sikshavoice.app</string>
+    <string name="custom_url_scheme">in.sikshavoice.app</string>
+</resources>

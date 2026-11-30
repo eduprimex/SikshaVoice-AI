@@ -1,0 +1,28 @@
+{
+  "name": "sikshavoice-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SikshaVoice AI - Multilingual Voice-First Educational Platform for Bharat",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix web install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:web": "npm --prefix web run dev",
+    "dev": "node scripts/dev.mjs",
+    "build:server": "npm --prefix server run build",
+    "build:web": "npm --prefix web run build",
+    "build": "npm run build:server && npm run build:web",
+    "start": "npm --prefix server run start",
+    "test": "npm --prefix server run test && npm --prefix web run typecheck",
+    "cap:sync": "npm run build:web && npx cap sync android",
+    "build:apk": "node scripts/build-apk.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "typescript": "^7.0.2"
+  }
+}
