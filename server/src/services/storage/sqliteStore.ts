@@ -241,6 +241,35 @@ export class SqliteStore implements StorageStore {
     };
   }
 
+  public async ensureWorkspaceUser(input: {
+    id: string;
+    email: string;
+    name?: string;
+    accountRole?: AccountRole;
+  }): Promise<UserProfile> {
+    const existing = this.db
+      .prepare('SELECT * FROM users WHERE id = ?')
+      .get(input.id) as unknown as SqliteUserRow | undefined;
+    if (existing) {
+      return this.mapUser(existing);
+    }
+
+    const email = input.email.trim().toLowerCase();
+    const now = new Date().toISOString();
+    const role: AccountRole = input.accountRole === 'teacher' ? 'teacher' : 'student';
+    this.db
+      .prepare(
+        `INSERT OR IGNORE INTO users (id, name, email, password_hash, account_role, onboarding_completed, created_at)
+         VALUES (?, ?, ?, 'guest:workspace', ?, 1, ?)`,
+      )
+      .run(input.id, input.name?.trim() || 'Learner', email, role, now);
+
+    const created = this.db
+      .prepare('SELECT * FROM users WHERE id = ?')
+      .get(input.id) as unknown as SqliteUserRow;
+    return this.mapUser(created);
+  }
+
   public async upsertOAuthUser(input: {
     id: string;
     email: string;

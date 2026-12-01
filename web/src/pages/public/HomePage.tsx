@@ -112,9 +112,9 @@ export function HomePage() {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link to="/register">
+                <Link to="/dashboard">
                   <Button size="lg">
-                    Start Learning
+                    Get Started
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
@@ -319,8 +319,11 @@ export function HomePage() {
                 <WaveformVisualizer active={false} speaking barsCount={14} className="h-10" />
               </div>
               <div className="mt-5 flex flex-wrap gap-3">
-                <Link to="/register">
-                  <Button>Create Student Account</Button>
+                <Link to="/dashboard">
+                  <Button>
+                    Get Started
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
                 </Link>
                 <Link to="/teachers">
                   <Button variant="outline" className="border-white/25 bg-white/10 text-white hover:bg-white/20">

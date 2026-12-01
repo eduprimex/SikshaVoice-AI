@@ -56,6 +56,10 @@
       "destination": "/downloads/$1"
     },
     {
+      "source": "/google42154532251ff171.html",
+      "destination": "/google42154532251ff171.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

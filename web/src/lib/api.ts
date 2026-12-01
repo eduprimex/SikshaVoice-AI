@@ -1,8 +1,33 @@
-const TOKEN_KEY = 'sikshavoice_access_token';
-const USER_CACHE_KEY = 'sikshavoice_user_cache';
+const WORKSPACE_ID_KEY = 'sikshavoice_workspace_id';
 const API_BASE_OVERRIDE_KEY = 'sikshavoice_api_base';
 
 const ENV_API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
+let inMemoryWorkspaceId: string | null = null;
+
+function generateWorkspaceId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `ws_${crypto.randomUUID()}`;
+  }
+  return `ws_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
+}
+
+export function getWorkspaceId(): string {
+  try {
+    const existing = localStorage.getItem(WORKSPACE_ID_KEY);
+    if (existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing)) {
+      return existing;
+    }
+    const created = generateWorkspaceId();
+    localStorage.setItem(WORKSPACE_ID_KEY, created);
+    return created;
+  } catch {
+    if (!inMemoryWorkspaceId) {
+      inMemoryWorkspaceId = generateWorkspaceId();
+    }
+    return inMemoryWorkspaceId;
+  }
+}
 
 export function getApiBaseUrl(): string {
   try {
@@ -26,13 +51,6 @@ export function setApiBaseUrlOverride(url: string | null): void {
   }
 }
 
-type TokenGetter = () => Promise<string | null>;
-let tokenGetter: TokenGetter | null = null;
-
-export function registerAuthTokenGetter(fn: TokenGetter | null): void {
-  tokenGetter = fn;
-}
-
 export class ApiClientError extends Error {
   public readonly status: number;
   public readonly code: string;
@@ -47,47 +65,15 @@ export class ApiClientError extends Error {
   }
 }
 
-export function getStoredToken(): string | null {
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function setStoredToken(token: string | null): void {
-  try {
-    if (token) {
-      localStorage.setItem(TOKEN_KEY, token);
-    } else {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_CACHE_KEY);
-    }
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
 export async function apiFetch<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  let token = getStoredToken();
-  if (tokenGetter) {
-    const freshToken = await tokenGetter().catch(() => null);
-    if (freshToken) {
-      token = freshToken;
-      setStoredToken(freshToken);
-    }
-  }
-
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    'X-Workspace-Id': getWorkspaceId(),
     ...((options.headers as Record<string, string>) || {}),
   };
-  if (token && !headers.Authorization) {
-    headers.Authorization = `Bearer ${token}`;
-  }
 
   let response: Response;
   try {

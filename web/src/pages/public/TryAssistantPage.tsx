@@ -12,7 +12,7 @@ export function TryAssistantPage() {
             Try SikshaVoice AI Assistant
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Test speaking in Hindi, English, or Hinglish right away. Sign in anytime to save conversation history and offline notes.
+            Test speaking in Hindi, English, or Hinglish right away, or open your full workspace to save conversation history and offline notes.
           </p>
         </div>
 

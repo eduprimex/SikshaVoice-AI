@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import test from 'node:test';
 import { createApp } from '../app.js';
-import { FirebaseAuthError, setFirebaseVerifierForTests } from '../services/auth/firebaseVerifier.js';
 import { resetStoreForTests } from '../services/storage/index.js';
 import { SqliteStore } from '../services/storage/sqliteStore.js';
 
@@ -14,35 +13,6 @@ test.before(async () => {
   await store.init();
   resetStoreForTests(store);
 
-  setFirebaseVerifierForTests(async (token: string) => {
-    if (token === 'google-valid-token') {
-      return {
-        uid: 'firebase-uid-google-1',
-        email: 'aarav.google@example.in',
-        name: 'Aarav Sharma',
-        provider: 'google.com',
-        exp: Math.floor(Date.now() / 1000) + 3600,
-      };
-    }
-    if (token === 'apple-valid-token') {
-      return {
-        uid: 'firebase-uid-apple-1',
-        email: 'priya.apple@example.in',
-        name: 'Priya Verma',
-        provider: 'apple.com',
-        exp: Math.floor(Date.now() / 1000) + 3600,
-      };
-    }
-    if (token === 'password-disallowed-token') {
-      throw new FirebaseAuthError(
-        'Only Sign in with Google and Sign in with Apple are allowed.',
-        403,
-        'PROVIDER_NOT_ALLOWED',
-      );
-    }
-    return null;
-  });
-
   const app = createApp();
   server = http.createServer(app);
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -52,7 +22,6 @@ test.before(async () => {
 });
 
 test.after(async () => {
-  setFirebaseVerifierForTests(null);
   if (server) {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
@@ -70,69 +39,55 @@ async function api(path: string, init?: RequestInit) {
   return { status: res.status, body };
 }
 
-test('enforces Firebase Google & Apple only auth, onboarding, dashboard, saved, teacher & contact flows', async () => {
+test('provides login-free workspace access, isolation, dashboard, saved, teacher & contact flows', async () => {
   // 1. Health check
   const health = await api('/api/health');
   assert.equal(health.status, 200);
   assert.equal(health.body.status, 'ok');
 
-  // 2. Legacy password routes are disabled (410 Gone)
-  const legacyLogin = await api('/api/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ email: 'a@b.com', password: 'password123' }),
-  });
-  assert.equal(legacyLogin.status, 410);
+  // 2. Login & registration endpoints are disabled (410 Gone)
+  for (const disabledEndpoint of ['/api/auth/login', '/api/auth/register', '/api/auth/firebase/session', '/api/auth/logout']) {
+    const res = await api(disabledEndpoint, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+    assert.equal(res.status, 410);
+  }
 
-  const legacyReg = await api('/api/auth/register', {
-    method: 'POST',
-    body: JSON.stringify({ name: 'A', email: 'a@b.com', password: 'password123' }),
-  });
-  assert.equal(legacyReg.status, 410);
+  // 3. Direct workspace profile auto-created without authentication
+  const studentHeader = { 'X-Workspace-Id': 'ws_student_alpha_123' };
+  const meRes = await api('/api/auth/me', { headers: studentHeader });
+  assert.equal(meRes.status, 200);
+  assert.equal(meRes.body.user.id, 'guest_ws_student_alpha_123');
+  assert.equal(meRes.body.user.onboardingCompleted, true);
 
-  // 3. Disallowed Firebase provider rejected with 403
-  const disallowed = await api('/api/auth/me', {
-    headers: { Authorization: 'Bearer password-disallowed-token' },
-  });
-  assert.equal(disallowed.status, 403);
-
-  // 4. Sign in with Google session creation
-  const googleHeader = { Authorization: 'Bearer google-valid-token' };
-  const sessionRes = await api('/api/auth/firebase/session', {
-    method: 'POST',
-    headers: googleHeader,
-    body: JSON.stringify({ accountRole: 'student' }),
-  });
-  assert.equal(sessionRes.status, 200);
-  assert.equal(sessionRes.body.provider, 'google.com');
-  assert.equal(sessionRes.body.user.email, 'aarav.google@example.in');
-  assert.equal(sessionRes.body.user.onboardingCompleted, false);
-
-  // 5. Empty dashboard stats on brand new account
-  const emptyDash = await api('/api/dashboard', { headers: googleHeader });
+  // 4. Empty dashboard stats on brand new workspace
+  const emptyDash = await api('/api/dashboard', { headers: studentHeader });
   assert.equal(emptyDash.status, 200);
   assert.equal(emptyDash.body.stats.conversationsCount, 0);
   assert.equal(emptyDash.body.stats.savedCount, 0);
 
-  // 6. Complete onboarding
-  const onboard = await api('/api/auth/profile', {
+  // 5. Update workspace profile directly without login
+  const updatedProfile = await api('/api/auth/profile', {
     method: 'PATCH',
-    headers: googleHeader,
+    headers: studentHeader,
     body: JSON.stringify({
+      name: 'Aarav Sharma',
       preferredLanguage: 'hinglish',
       learningLevel: 'Class 10',
       educationBoard: 'CBSE',
       learningInterests: ['Science', 'Mathematics'],
       preferredMode: 'voice',
-      onboardingCompleted: true,
     }),
   });
-  assert.equal(onboard.status, 200);
-  assert.equal(onboard.body.user.onboardingCompleted, true);
+  assert.equal(updatedProfile.status, 200);
+  assert.equal(updatedProfile.body.user.name, 'Aarav Sharma');
+  assert.equal(updatedProfile.body.user.learningLevel, 'Class 10');
 
-  // 7. Save explanation, create/delete conversation, teacher resource, contact
+  // 6. Save explanation, create/delete conversation
   const saved = await api('/api/saved', {
     method: 'POST',
-    headers: googleHeader,
+    headers: studentHeader,
     body: JSON.stringify({
       title: 'Photosynthesis Notes',
       content: 'Plants sunlight, water aur CO2 se food banate hain.',
@@ -144,31 +99,27 @@ test('enforces Firebase Google & Apple only auth, onboarding, dashboard, saved, 
 
   const conv = await api('/api/conversations', {
     method: 'POST',
-    headers: googleHeader,
+    headers: studentHeader,
     body: JSON.stringify({ title: 'Science Doubt', language: 'hinglish' }),
   });
   assert.equal(conv.status, 201);
 
   const delConv = await api(`/api/conversations/${conv.body.conversation.id}`, {
     method: 'DELETE',
-    headers: googleHeader,
+    headers: studentHeader,
   });
   assert.equal(delConv.status, 200);
 
-  // 8. Sign in with Apple teacher session
-  const appleHeader = { Authorization: 'Bearer apple-valid-token' };
-  const appleSession = await api('/api/auth/firebase/session', {
-    method: 'POST',
-    headers: appleHeader,
-    body: JSON.stringify({ accountRole: 'teacher' }),
-  });
-  assert.equal(appleSession.status, 200);
-  assert.equal(appleSession.body.provider, 'apple.com');
-  assert.equal(appleSession.body.user.accountRole, 'teacher');
+  // 7. Separate workspace is isolated and starts clean
+  const teacherHeader = { 'X-Workspace-Id': 'ws_teacher_beta_456' };
+  const teacherDash = await api('/api/dashboard', { headers: teacherHeader });
+  assert.equal(teacherDash.status, 200);
+  assert.equal(teacherDash.body.stats.savedCount, 0);
+  assert.equal(teacherDash.body.stats.conversationsCount, 0);
 
   const tr = await api('/api/teacher/resources', {
     method: 'POST',
-    headers: appleHeader,
+    headers: teacherHeader,
     body: JSON.stringify({
       title: 'Class 8 Friction Worksheet',
       subject: 'Science',
@@ -192,14 +143,4 @@ test('enforces Firebase Google & Apple only auth, onboarding, dashboard, saved, 
     }),
   });
   assert.equal(contact.status, 201);
-
-  // 9. Logout revokes raw Firebase token
-  const logout = await api('/api/auth/logout', {
-    method: 'POST',
-    headers: googleHeader,
-  });
-  assert.equal(logout.status, 200);
-
-  const afterLogout = await api('/api/auth/me', { headers: googleHeader });
-  assert.equal(afterLogout.status, 401);
 });

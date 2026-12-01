@@ -47,7 +47,7 @@ export function StudentsPage() {
             <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Personalized topic recommendations</div>
           </div>
           <div className="pt-2">
-            <Link to="/register"><Button>Create Free Student Account</Button></Link>
+            <Link to="/dashboard"><Button>Get Started</Button></Link>
           </div>
         </Card>
       </section>

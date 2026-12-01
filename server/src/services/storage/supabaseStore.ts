@@ -58,6 +58,55 @@ export class SupabaseStore implements StorageStore {
     };
   }
 
+  public async ensureWorkspaceUser(input: {
+    id: string;
+    email: string;
+    name?: string;
+    accountRole?: AccountRole;
+  }): Promise<UserProfile> {
+    const { data: existing, error: readErr } = await this.db
+      .from('users')
+      .select('*')
+      .eq('id', input.id)
+      .maybeSingle();
+
+    if (readErr) {
+      throw new StorageAuthError(readErr.message, 500, 'SUPABASE_READ_ERROR');
+    }
+    if (existing) {
+      return this.mapProfile(existing as Record<string, unknown>);
+    }
+
+    const email = input.email.trim().toLowerCase();
+    const role: AccountRole = input.accountRole === 'teacher' ? 'teacher' : 'student';
+    await this.db.from('users').upsert(
+      {
+        id: input.id,
+        name: input.name?.trim() || 'Learner',
+        email,
+        account_role: role,
+        onboarding_completed: true,
+      },
+      { onConflict: 'id', ignoreDuplicates: true },
+    );
+
+    const { data: created, error: fetchErr } = await this.db
+      .from('users')
+      .select('*')
+      .eq('id', input.id)
+      .single();
+
+    if (fetchErr || !created) {
+      throw new StorageAuthError(
+        fetchErr?.message || 'Unable to initialize workspace profile in Supabase.',
+        500,
+        'PROFILE_ERROR',
+      );
+    }
+
+    return this.mapProfile(created as Record<string, unknown>);
+  }
+
   public async upsertOAuthUser(input: {
     id: string;
     email: string;

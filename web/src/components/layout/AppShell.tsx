@@ -3,7 +3,6 @@ import {
   GraduationCap,
   History,
   LayoutDashboard,
-  LogOut,
   Mic,
   Moon,
   Settings,
@@ -13,11 +12,10 @@ import {
   WifiOff,
 } from 'lucide-react';
 import React from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNetwork } from '../../contexts/NetworkContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { OnboardingModal } from '../auth/OnboardingModal';
 import { BrandLogo } from '../ui/BrandLogo';
 import { OfflineBanner } from './OfflineBanner';
 
@@ -31,20 +29,13 @@ const APP_NAV = [
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { isOnline, openInstallModal } = useNetwork();
-  const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    navigate('/', { replace: true });
-    await logout();
-  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#060D1F] dark:text-slate-100">
       <OfflineBanner />
-      <OnboardingModal />
 
       <div className="flex min-h-[calc(100vh-1px)] flex-col md:flex-row">
         {/* Desktop Sidebar */}
@@ -113,7 +104,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {user && (
               <div className="rounded-xl bg-slate-100/80 p-3 dark:bg-slate-900/80">
                 <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{user.name || 'Learner'}</p>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                  {user.learningLevel || (user.accountRole === 'teacher' ? 'Educator Mode' : 'Student Mode')}
+                </p>
               </div>
             )}
 
@@ -124,15 +117,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <Smartphone className="h-4 w-4" />
               Install App (.apk)
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              <LogOut className="h-4 w-4" />
-              Logout
             </button>
           </div>
         </aside>
@@ -167,14 +151,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              aria-label="Logout"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-300"
-            >
-              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </header>

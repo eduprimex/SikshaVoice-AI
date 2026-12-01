@@ -11,7 +11,7 @@ import { cacheConversations } from '../../lib/offlineCache';
 import type { AccountRole, InteractionMode, LanguagePreference } from '../../types';
 
 export function ProfileSettingsPage() {
-  const { user, authProvider, updateProfile } = useAuth();
+  const { user, updateProfile } = useAuth();
   const { health, isOnline, openInstallModal, refreshHealth } = useNetwork();
 
   const [name, setName] = useState(user?.name || '');
@@ -75,31 +75,17 @@ export function ProfileSettingsPage() {
 
         <Card className="p-6">
           <form onSubmit={(e) => void handleSave(e)} className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="prof-name" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
-                  Full Name
-                </label>
-                <input
-                  id="prof-name"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="prof-email" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
-                  Email (Account ID)
-                </label>
-                <input
-                  id="prof-email"
-                  disabled
-                  value={user?.email || ''}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-950"
-                />
-              </div>
+            <div>
+              <label htmlFor="prof-name" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+                Display Name
+              </label>
+              <input
+                id="prof-name"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -207,10 +193,8 @@ export function ProfileSettingsPage() {
             {health ? (
               <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
                 <div className="flex items-center justify-between">
-                  <span>Authentication</span>
-                  <Badge tone="emerald">
-                    Firebase ({authProvider === 'apple.com' ? 'Apple' : 'Google'})
-                  </Badge>
+                  <span>Workspace Access</span>
+                  <Badge tone="emerald">Direct (No Login Required)</Badge>
                 </div>
                 <div className="flex items-center justify-between">
                   <span>Database Driver</span>

@@ -15,6 +15,7 @@ const askSchema = z.object({
   preferredLanguage: z.enum(['hi', 'en', 'hinglish', 'auto']).default('auto'),
   inputSource: z.enum(['voice', 'text']).default('voice'),
   mode: z.enum(['tutor', 'simplify', 'example', 'practice', 'summarize', 'homework']).default('tutor'),
+  persist: z.boolean().default(true),
   guestHistory: z
     .array(
       z.object({
@@ -55,13 +56,14 @@ aiRouter.post('/ask', aiRateLimiter, optionalAuth, async (req: AuthenticatedRequ
     const store = await getStore();
     const user = req.user;
     const token = req.accessToken;
+    const shouldPersist = Boolean(user && input.persist);
 
-    let conversationId = input.conversationId;
+    let conversationId = shouldPersist ? input.conversationId : undefined;
     let previousInteractionId: string | undefined;
     let history: ConversationTurn[] = input.guestHistory || [];
     let conversationLanguage: SupportedLanguage | undefined;
 
-    if (user && conversationId) {
+    if (shouldPersist && user && conversationId) {
       const existing = await store.getConversation(user.id, conversationId, token);
       if (existing) {
         previousInteractionId = existing.conversation.lastInteractionId || undefined;
@@ -83,7 +85,7 @@ aiRouter.post('/ask', aiRateLimiter, optionalAuth, async (req: AuthenticatedRequ
 
     const langResult = detectLanguage(input.question, effectivePref, conversationLanguage);
 
-    if (user && !conversationId) {
+    if (shouldPersist && user && !conversationId) {
       const cleanTitle = input.question.replace(/\s+/g, ' ').trim().slice(0, 60);
       const createdConv = await store.createConversation(
         user.id,
@@ -97,7 +99,7 @@ aiRouter.post('/ask', aiRateLimiter, optionalAuth, async (req: AuthenticatedRequ
     }
 
     let savedUserMessageId: string | undefined;
-    if (user && conversationId) {
+    if (shouldPersist && user && conversationId) {
       const userMsg = await store.addMessage(
         user.id,
         {
@@ -130,7 +132,7 @@ aiRouter.post('/ask', aiRateLimiter, optionalAuth, async (req: AuthenticatedRequ
     });
 
     let savedAssistantMessageId: string | undefined;
-    if (user && conversationId) {
+    if (shouldPersist && user && conversationId) {
       const assistantMsg = await store.addMessage(
         user.id,
         {

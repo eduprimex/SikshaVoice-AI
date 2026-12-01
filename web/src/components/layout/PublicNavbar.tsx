@@ -1,7 +1,6 @@
-import { Download, Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowRight, Download, Menu, Moon, Sun, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
 import { useNetwork } from '../../contexts/NetworkContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { BrandLogo } from '../ui/BrandLogo';
@@ -20,7 +19,6 @@ const NAV_LINKS = [
 export function PublicNavbar() {
   const [open, setOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
-  const { user } = useAuth();
   const { openInstallModal, isStandalone } = useNetwork();
 
   return (
@@ -77,22 +75,12 @@ export function PublicNavbar() {
           </button>
 
           <div className="hidden sm:flex items-center gap-2">
-            {user ? (
-              <Link to="/dashboard">
-                <Button size="sm">Open Dashboard</Button>
-              </Link>
-            ) : (
-              <>
-                <Link to="/login">
-                  <Button variant="ghost" size="sm">
-                    Login
-                  </Button>
-                </Link>
-                <Link to="/register">
-                  <Button size="sm">Start Learning</Button>
-                </Link>
-              </>
-            )}
+            <Link to="/dashboard">
+              <Button size="sm">
+                Get Started
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
           </div>
 
           <button
@@ -127,7 +115,7 @@ export function PublicNavbar() {
               </NavLink>
             ))}
           </nav>
-          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+          <div className="mt-4 grid grid-cols-1 gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
             {!isStandalone && (
               <button
                 type="button"
@@ -135,28 +123,18 @@ export function PublicNavbar() {
                   setOpen(false);
                   openInstallModal();
                 }}
-                className="col-span-2 flex items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-100 dark:bg-blue-950/70 dark:text-blue-300"
+                className="flex items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-100 dark:bg-blue-950/70 dark:text-blue-300"
               >
                 <Download className="h-4 w-4" />
                 Download Android App (.apk)
               </button>
             )}
-            {user ? (
-              <Link to="/dashboard" onClick={() => setOpen(false)} className="col-span-2">
-                <Button className="w-full">Open Dashboard</Button>
-              </Link>
-            ) : (
-              <>
-                <Link to="/login" onClick={() => setOpen(false)}>
-                  <Button variant="outline" className="w-full">
-                    Login
-                  </Button>
-                </Link>
-                <Link to="/register" onClick={() => setOpen(false)}>
-                  <Button className="w-full">Start Learning</Button>
-                </Link>
-              </>
-            )}
+            <Link to="/dashboard" onClick={() => setOpen(false)}>
+              <Button className="w-full">
+                Get Started
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
           </div>
         </div>
       )}

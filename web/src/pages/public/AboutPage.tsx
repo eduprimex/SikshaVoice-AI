@@ -55,14 +55,14 @@ export function AboutPage() {
             Rather than maintaining two disconnected apps, SikshaVoice AI connects one responsive React + TypeScript PWA (installable on Android and ready for Capacitor APK packaging) to a single secure Node.js + Supabase backend and Google Gemini AI orchestration layer.
           </p>
           <div className="grid gap-2 sm:grid-cols-2 text-sm text-slate-700 dark:text-slate-300">
-            <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Shared student & teacher accounts</div>
+            <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Dedicated student &amp; teacher workspaces</div>
             <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Synchronized conversation history</div>
             <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Configurable primary + fallback AI models</div>
             <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Offline saved study material</div>
           </div>
           <div className="pt-2 flex flex-wrap gap-3">
-            <Link to="/try"><Button>Try Voice Assistant <ArrowRight className="h-4 w-4" /></Button></Link>
-            <Link to="/register"><Button variant="outline">Create Free Account</Button></Link>
+            <Link to="/dashboard"><Button>Get Started <ArrowRight className="h-4 w-4" /></Button></Link>
+            <Link to="/try"><Button variant="outline">Try Voice Assistant</Button></Link>
           </div>
         </Card>
       </section>

@@ -1,6 +1,5 @@
 import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 import { getApp, getApps, initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, OAuthProvider } from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyBMTnWZ_RhDZs3Qd6w0__61yDnjpSUMZsk',
@@ -13,7 +12,6 @@ const firebaseConfig = {
 };
 
 export const firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
-export const firebaseAuth = getAuth(firebaseApp);
 
 let analyticsPromise: Promise<Analytics | null> | null = null;
 export function initFirebaseAnalytics(): Promise<Analytics | null> {
@@ -27,19 +25,4 @@ export function initFirebaseAnalytics(): Promise<Analytics | null> {
 
 if (typeof window !== 'undefined') {
   void initFirebaseAnalytics();
-}
-
-export function createGoogleProvider(): GoogleAuthProvider {
-  const provider = new GoogleAuthProvider();
-  provider.addScope('profile');
-  provider.addScope('email');
-  provider.setCustomParameters({ prompt: 'select_account' });
-  return provider;
-}
-
-export function createAppleProvider(): OAuthProvider {
-  const provider = new OAuthProvider('apple.com');
-  provider.addScope('email');
-  provider.addScope('name');
-  return provider;
 }

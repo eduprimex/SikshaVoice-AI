@@ -53,7 +53,7 @@ export function TeachersPage() {
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <Link to="/register"><Button variant="secondary">Join as Educator</Button></Link>
+          <Link to="/teacher-studio"><Button variant="secondary">Get Started</Button></Link>
           <Link to="/contact"><Button variant="outline">Partner with SikshaVoice</Button></Link>
         </div>
       </section>

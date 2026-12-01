@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { AiProviderError } from '../services/ai/types.js';
-import { FirebaseAuthError } from '../services/auth/firebaseVerifier.js';
 import { StorageAuthError } from '../services/storage/types.js';
 
 export function errorHandler(
@@ -14,14 +13,6 @@ export function errorHandler(
     res.status(400).json({
       error: err.errors.map((e) => `${e.path.join('.') || 'field'}: ${e.message}`).join('; '),
       code: 'VALIDATION_ERROR',
-    });
-    return;
-  }
-
-  if (err instanceof FirebaseAuthError) {
-    res.status(err.statusCode).json({
-      error: err.message,
-      code: err.code,
     });
     return;
   }

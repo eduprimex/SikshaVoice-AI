@@ -288,6 +288,7 @@ export function VoiceAssistantCore({
             preferredLanguage,
             inputSource: source,
             mode: overrideMode || assistantMode,
+            persist: !guestMode,
             guestHistory,
           }),
         });
@@ -756,10 +757,10 @@ export function VoiceAssistantCore({
           {guestMode && (
             <span className="text-xs text-slate-500 dark:text-slate-400">
               Preview mode ·{' '}
-              <Link to="/register" className="font-semibold text-blue-600 underline dark:text-blue-400">
-                Create free account
+              <Link to="/dashboard" className="font-semibold text-blue-600 underline dark:text-blue-400">
+                Get Started
               </Link>{' '}
-              to save history & offline notes
+              in your workspace to save history &amp; offline notes
             </span>
           )}
         </div>

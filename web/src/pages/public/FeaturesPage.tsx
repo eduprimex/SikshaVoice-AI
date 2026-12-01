@@ -88,11 +88,11 @@ export function FeaturesPage() {
         <Card className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Ready to experience voice-first learning?</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Try the assistant immediately or create your student profile.</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Try the assistant immediately or jump straight into your workspace.</p>
           </div>
           <div className="flex gap-3">
             <Link to="/try"><Button variant="outline">Try Assistant</Button></Link>
-            <Link to="/register"><Button>Start Learning</Button></Link>
+            <Link to="/dashboard"><Button>Get Started</Button></Link>
           </div>
         </Card>
       </section>

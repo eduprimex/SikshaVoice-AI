@@ -104,7 +104,13 @@ export interface StorageStore {
   readonly driverName: 'sqlite' | 'supabase';
   init(): Promise<void>;
 
-  // Auth
+  // Workspace & Auth
+  ensureWorkspaceUser(input: {
+    id: string;
+    email: string;
+    name?: string;
+    accountRole?: AccountRole;
+  }): Promise<UserProfile>;
   upsertOAuthUser(input: {
     id: string;
     email: string;

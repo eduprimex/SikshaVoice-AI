@@ -1,23 +1,93 @@
+<div align="center">
+
+<img src="./logo%20for%20SikshaVoice%20AI.png" alt="SikshaVoice AI Logo" width="120" />
+
 # SikshaVoice AI
 
-**Tagline:** *Your Voice. Your Language. Your Education.*
+**Your Voice. Your Language. Your Education.**
 
-SikshaVoice AI is an AI-powered multilingual voice-first educational platform built for the **Build for Bharat** innovation challenge. It is designed for students and educators across urban and rural India who learn more comfortably by speaking in **Hindi, English, or Hinglish** than typing into text-heavy interfaces.
+*A voice-first, multilingual AI educational platform built for **Bharat** — empowering students and teachers to learn, ask questions, and create study material naturally in **Hindi, Hinglish, and Simple English**.*
+
+[![CI](https://github.com/eduprimex/SikshaVoice-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/eduprimex/SikshaVoice-AI/actions/workflows/ci.yml)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.0.0-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![PWA + Android APK](https://img.shields.io/badge/Platform-Web%20PWA%20%2B%20Android%20APK-3DDC84?logo=android&logoColor=white)](./capacitor.config.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
+[Architecture](#-system-architecture) • [Features](#-key-features) • [API Reference](#-api-reference) • [Quick Start](#-quick-start) • [Android APK](#-android-pwa--native-apk) • [Deployment](#-deployment-guide) • [Testing](#-testing--verification)
+
+</div>
 
 ---
 
-## Core Architecture
+## Why SikshaVoice AI?
 
-SikshaVoice AI serves both the **responsive web application** and the **installable Android-ready PWA** (plus **Capacitor** Android packaging configuration) from a single unified backend, account system, database schema, and AI orchestration layer:
+Millions of students and educators across urban and rural India think and speak naturally in **Hindi**, **regional code-switched Hinglish** (*"Newton ke laws ko cricket example se samjhao"*), or **simple English**, yet most EdTech tools force them into English-only, typing-heavy interfaces and mandatory sign-up walls.
 
-- **Frontend & PWA (`web/`):** React 19, TypeScript, Tailwind CSS v4, React Router, `vite-plugin-pwa` (Workbox offline caching + `manifest.webmanifest`), Web Speech API (`SpeechRecognition` & `SpeechSynthesis`), `MediaRecorder` + `AudioContext` live waveform visualizer, IndexedDB/localStorage offline cache for saved explanations, and `@capacitor/core` + `@capacitor/android` packaging (`capacitor.config.json`).
-- **Backend API (`server/`):** Node.js 24, TypeScript, Express, Zod validation, `helmet` security headers, CORS, sliding-window rate limiting, and server-side AI key isolation.
-- **AI Orchestration (`server/src/services/ai/`):**
-  - **Primary Intelligence:** Google Gemini API via official `@google/genai` SDK (`gemini-4-hydrogen` via Interactions API, `gemini-3.5-transcribe` for server-side speech transcription fallback, and `gemini-3.8-flash-lite-tts` for neural text-to-speech).
-  - **Secondary Fallback Adapter:** Configurable OpenAI-compatible `/chat/completions` adapter (`FALLBACK_AI_ENABLED=true`) supporting Groq, OpenRouter, Together AI, OpenAI, or self-hosted Ollama/vLLM. Preserves the user's question and surfaces transparent provider/fallback status if the primary service fails.
-- **Database & Authentication (`supabase/migrations/` & `server/src/services/`):**
-  - **Authentication:** Exclusively **Firebase Authentication** (`firebase` web SDK + `firebase-admin` server-side ID token verification) supporting **Sign in with Google** and **Sign in with Apple** only (legacy email/password endpoints return `HTTP 410`).
-  - **Database Persistence:** Built-in Node 24 `node:sqlite` (`server/data/sikshavoice.db`) activated automatically when `STORAGE_DRIVER=auto`, or Supabase PostgreSQL (`001_initial_schema.sql`) when Supabase credentials are configured.
+**SikshaVoice AI** removes both barriers:
+1. **Speak Instead of Type:** Students tap the microphone, speak naturally in Hindi, Hinglish, or English, and hear clear spoken explanations back.
+2. **Zero-Friction Instant Access:** Opens directly into a device-isolated learning workspace (`x-workspace-id`) without login walls, while still persisting conversations, saved notes, learning activity, and teacher resources.
+3. **Built for Low-Bandwidth & Mobile-First India:** Ships as an offline-capable **Progressive Web App (PWA)** with Workbox caching and a compiled **Capacitor Android APK** (`in.sikshavoice.app`).
+
+---
+
+## Key Features
+
+| Capability | Details |
+|---|---|
+| **Multilingual Voice-First Tutor** | Real-time voice capture via Web Speech API + `MediaRecorder` + `AudioContext` live waveform visualizer, with server-side audio transcription (`gemini-3.5-transcribe` or optional Wispr Flow STT) and neural TTS (`gemini-3.8-flash-lite-tts`). |
+| **Smart Language & Code-Switch Detector** | Custom detector ([`detector.ts`](server/src/services/language/detector.ts)) classifies Devanagari Hindi (`hi`), Hinglish (`hinglish`), and English (`en`), respects inline language overrides, and preserves user/conversation preference on short follow-ups. |
+| **6 Learning Modes** | `tutor`, `simplify`, `example`, `practice`, `summarize`, and `homework` — tailored for conceptual clarity across CBSE/ICSE/State Boards. |
+| **Teacher Studio** | Educators generate structured `explanation`, `practice_questions`, `lesson_plan`, and `summary` packs in Hindi, English, or Hinglish and save them to their resource library. |
+| **Multi-Provider AI Resilience** | Primary **Google Gemini** (`@google/genai` Interactions API with `gemini-4-hydrogen`) + automatic **OpenAI-compatible fallback** (Groq, OpenRouter, Together AI, OpenAI, or local Ollama/vLLM). Returns honest `HTTP 503` (`AI_NOT_CONFIGURED`) if unconfigured — never fabricates responses. |
+| **Dual Storage Engine** | Zero-config built-in Node.js `node:sqlite` (`server/data/sikshavoice.db`) for local development (`STORAGE_DRIVER=auto`) and **Supabase PostgreSQL** with Row-Level Security (`001_initial_schema.sql`) for cloud/Vercel production. |
+| **PWA + Native Android APK** | Installable directly from Chrome on Android (`manifest.webmanifest` + Workbox service worker) or via the compiled `SikshaVoice-AI.apk` served at `/downloads/SikshaVoice-AI.apk`. |
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TB
+    subgraph Client["Client Layer (React 19 + Tailwind v4 + Capacitor)"]
+        PWA["Web PWA / Android APK (in.sikshavoice.app)"]
+        Voice["Web Speech API + MediaRecorder + AudioContext"]
+        Offline["Workbox SW + Offline Cache"]
+        PWA --> Voice
+        PWA --> Offline
+    end
+
+    subgraph API["Backend API (Node.js 22+ / Express / Zod / Helmet)"]
+        GW["REST API (/api/*) + Rate Limiter + x-workspace-id"]
+        Lang["Language & Code-Switch Detector (hi / en / hinglish)"]
+        Orch["AI Orchestrator"]
+        GW --> Lang
+        GW --> Orch
+    end
+
+    subgraph AI["AI & Speech Providers (Server-Side Key Isolation)"]
+        Gemini["Google Gemini 4 Hydrogen (Interactions API)"]
+        GeminiAudio["Gemini 3.5 Transcribe & 3.8 Flash-Lite TTS"]
+        Wispr["Optional Wispr Flow Developer STT"]
+        Fallback["Secondary OpenAI-Compatible LLM Fallback"]
+        Orch --> Gemini
+        Orch --> GeminiAudio
+        Orch -.-> Wispr
+        Orch -.->|"On Primary Error"| Fallback
+    end
+
+    subgraph Data["Persistence Layer (STORAGE_DRIVER=auto|sqlite|supabase)"]
+        SQLite[("Local node:sqlite (Zero-Config Dev)")]
+        Supa[("Supabase PostgreSQL + RLS (Production)")]
+        GW --> SQLite
+        GW --> Supa
+    end
+
+    Client <-->|"HTTPS / JSON + Audio"| API
+```
+
+For a deeper technical breakdown of request flows, security controls, and database schema, see [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ---
 
@@ -25,179 +95,175 @@ SikshaVoice AI serves both the **responsive web application** and the **installa
 
 ```text
 SikshaVoice AI/
-├── .env.example                 # Environment variable template (never commit real secrets)
+├── .github/                     # GitHub Actions CI workflow, PR & issue templates
 ├── api/
-│   └── index.mjs                # Vercel Serverless Fluid Compute Express entrypoint
-├── android/                     # Capacitor Android Studio native project (in.sikshavoice.app)
-├── capacitor.config.json        # Android APK packaging config (in.sikshavoice.app)
-├── firebase.json                # Firebase Hosting SPA + PWA header rules
+│   └── index.mjs                # Vercel Serverless Express entrypoint
+├── android/                     # Capacitor Android Studio project (in.sikshavoice.app)
+├── capacitor.config.json        # Android APK packaging configuration
+├── firebase.json                # Firebase Hosting SPA & PWA header rules
 ├── package.json                 # Monorepo scripts (dev, build, start, test, build:apk)
-├── README.md                    # Documentation & deployment guide
-├── TESTING_REPORT.md            # Automated & runtime verification report
 ├── vercel.json                  # Vercel build, API rewrites, .apk download & PWA headers
 ├── scripts/
-│   ├── build-apk.mjs            # Builds web bundle, syncs Capacitor, & compiles SikshaVoice-AI.apk
+│   ├── build-apk.mjs            # Builds web bundle, syncs Capacitor, compiles SikshaVoice-AI.apk
 │   ├── dev.mjs                  # Runs backend + frontend dev servers concurrently
-│   └── generate-icons.mjs       # Generates crisp 192/512/maskable PNG & SVG PWA icons
+│   └── generate-icons.mjs       # Generates 192/512/maskable PNG & SVG PWA icons
 ├── supabase/
 │   ├── config.toml              # Supabase CLI local configuration
 │   └── migrations/
 │       └── 001_initial_schema.sql # PostgreSQL schema, RLS policies, indexes, triggers
-├── server/                      # Express API + Gemini AI + Storage drivers
+├── server/                      # Express API + Gemini AI + Language Detector + Storage
 │   └── src/
 │       ├── config/env.ts
-│       ├── middleware/
-│       ├── routes/
+│       ├── middleware/          # Workspace isolation, error handler, rate limiter
+│       ├── routes/              # system, auth/profile, ai, learning, teacher
 │       ├── services/
-│       │   ├── ai/
-│       │   ├── language/detector.ts
-│       │   └── storage/
-│       └── tests/
-└── web/                         # React + Vite + Tailwind v4 + Workbox PWA
+│       │   ├── ai/              # orchestrator, geminiProvider, fallbackProvider, wisprFlowProvider
+│       │   ├── language/        # Hindi / English / Hinglish code-switch detector
+│       │   └── storage/         # sqliteStore, supabaseStore, types
+│       └── tests/               # Unit, orchestrator, and full API E2E tests
+└── web/                         # React 19 + Vite + Tailwind v4 + Workbox PWA
     ├── public/
     │   ├── downloads/           # Compiled SikshaVoice-AI.apk + apk-info.json
     │   ├── icons/
     │   └── offline.html
     └── src/
-        ├── components/
-        ├── contexts/
-        ├── lib/
-        └── pages/
+        ├── components/          # VoiceAssistantCore, AppShell, PublicNavbar, InstallModal
+        ├── contexts/            # Workspace profile & theme contexts
+        ├── lib/                 # Typed API client with x-workspace-id scoping
+        └── pages/               # Public pages + Dashboard, Assistant, History, Saved, Teacher Studio
 ```
 
 ---
 
-## Setup Instructions
+## API Reference
+
+All workspace-scoped endpoints isolate data per device/session using the `x-workspace-id` header (`^[a-zA-Z0-9_-]{8,64}$`, defaulting to `default-workspace` if omitted).
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/health` | Service health, active storage driver (`sqlite`/`supabase`), and AI provider status. |
+| `POST` | `/api/contact` | Persists contact/feedback inquiries (`201 Created`). |
+| `GET` | `/api/auth/me` | Returns or initializes the current workspace learner profile. |
+| `PATCH` | `/api/auth/profile` | Updates learner name, preferred language, level, board, interests, role, or mode. |
+| `POST` | `/api/ai/ask` | Multilingual AI tutor (`tutor`, `simplify`, `example`, `practice`, `summarize`, `homework`) with conversation persistence. |
+| `POST` | `/api/ai/transcribe` | Server-side audio STT (`Wispr Flow` optional -> `gemini-3.5-transcribe`). |
+| `POST` | `/api/ai/tts` | Neural text-to-speech synthesis (`gemini-3.8-flash-lite-tts`). |
+| `POST` | `/api/ai/teacher` | Generates teacher explanations, practice sets, lesson plans, or summaries. |
+| `GET` | `/api/dashboard` | Returns workspace stats, recent conversations, saved notes, activity, and recommended topics. |
+| `GET / POST / DELETE` | `/api/conversations`, `/api/conversations/:id` | Full CRUD for multi-turn voice/text learning sessions. |
+| `GET / POST / DELETE` | `/api/saved`, `/api/saved/:id` | Save and manage study explanations for quick revision. |
+| `GET` | `/api/activity` | Recent learning activity timeline. |
+| `GET / POST / DELETE` | `/api/teacher/resources`, `/api/teacher/resources/:id` | Manage saved Teacher Studio resources. |
+
+> **Note:** Legacy authentication routes (`/api/auth/register`, `/login`, `/recover`, `/reset`, `/firebase/session`, `/logout`) intentionally return `HTTP 410 Gone` (`LOGIN_REMOVED`) because SikshaVoice AI provides instant login-free workspace access.
+
+---
+
+## Quick Start
 
 ### 1. Prerequisites
 - **Node.js `>= 22.0.0`** (tested on Node `v24.21.0`)
 - **npm `>= 10`**
 
 ### 2. Install Dependencies
-
 ```bash
+npm install
 npm run install:all
 ```
 
 ### 3. Configure Environment Variables
-
-Copy `.env.example` to `.env` in the repository root:
-
 ```bash
 cp .env.example .env
 ```
 
-Key variables:
-- **`GEMINI_API_KEY`**: Required for live Gemini 4 Hydrogen responses, Gemini 3.5 audio transcription, and Gemini 3.8 TTS. Obtain from [Google AI Studio](https://aistudio.google.com/apikey).
-- **`GEMINI_MODEL`**: Defaults to `gemini-4-hydrogen` (`GEMINI_THINKING_LEVEL=medium`).
-- **`FALLBACK_AI_ENABLED` / `FALLBACK_AI_BASE_URL` / `FALLBACK_AI_API_KEY` / `FALLBACK_AI_MODEL`**: Optional secondary OpenAI-compatible fallback model.
-- **`SUPABASE_URL` / `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY`**: Optional for local dev (automatically uses local `node:sqlite` when unset); required for production Supabase Postgres & Auth.
-- **`JWT_SECRET`**: Strong 32+ character secret for local session signing.
+Key variables in `.env`:
+- `GEMINI_API_KEY` — Required for live Gemini AI tutoring, audio transcription, and TTS ([Google AI Studio](https://aistudio.google.com/apikey)).
+- `GEMINI_MODEL` — Defaults to `gemini-4-hydrogen` (`GEMINI_THINKING_LEVEL=medium`).
+- `STORAGE_DRIVER` — Defaults to `auto` (automatically uses local `node:sqlite` when Supabase credentials are unset, or Supabase PostgreSQL when configured).
+- `FALLBACK_AI_ENABLED` / `FALLBACK_AI_BASE_URL` / `FALLBACK_AI_API_KEY` / `FALLBACK_AI_MODEL` — Optional secondary OpenAI-compatible LLM fallback.
 
-> **Important Security Note:** Never place `GEMINI_API_KEY` or `SUPABASE_SERVICE_ROLE_KEY` into `VITE_*` variables. All AI calls execute strictly through `/api/ai/*` on the backend.
+> **Security:** Never place `GEMINI_API_KEY`, `SUPABASE_SECRET_KEY`, or `FALLBACK_AI_API_KEY` in `VITE_*` variables. All AI calls execute strictly on the backend.
 
-### 4. Supabase Database Setup (Production / Cloud Mode)
-
-1. Create a Supabase project in your dashboard or CLI.
-2. Run the SQL migration [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql) in the Supabase SQL Editor (or via `supabase db push`).
-3. Set `STORAGE_DRIVER=supabase`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env`.
-
-### 5. Run Locally in Development
-
+### 4. Run Locally in Development
 ```bash
 npm run dev
 ```
+- **Frontend PWA:** `http://localhost:5173`
+- **Backend API:** `http://localhost:4000` (proxied automatically via `/api`)
 
-- Frontend PWA dev server: `http://localhost:5173`
-- Backend API server: `http://localhost:4000` (proxied seamlessly via `/api`)
-
-### 6. Build & Run Production Bundle
-
+### 5. Build & Run Production Bundle
 ```bash
 npm run build
 npm run start
 ```
-
-The Node.js server serves both `/api/*` and the compiled production PWA from `web/dist` on `http://localhost:4000`.
+Serves both `/api/*` and the compiled PWA from `web/dist` on `http://localhost:4000`.
 
 ---
 
-## Running Tests
+## Testing & Verification
 
 ```bash
 npm test
 ```
 
-Runs:
-1. Language detector unit tests (Hindi, English, Hinglish, explicit language override, short follow-ups).
-2. AI orchestrator tests (honest `AI_NOT_CONFIGURED` `503` behavior without fabrication + live secondary HTTP fallback routing).
-3. Full API E2E test suite (health, registration, login, logout, token revocation, password recovery/reset, onboarding profile, empty dashboard verification, conversations CRUD, saved learning, teacher resources, and contact form persistence).
-4. Frontend TypeScript typecheck (`tsc --noEmit`).
+Runs the full automated verification suite:
+1. **Language Detector Tests (`detector.test.ts`)** — Hinglish code-switching, Devanagari Hindi, simple English preservation, explicit inline language override, and short follow-up preference retention.
+2. **AI Orchestrator Tests (`ai-orchestrator.test.ts`)** — Honest `503 AI_NOT_CONFIGURED` behavior without fabrication + automatic secondary OpenAI-compatible HTTP fallback routing.
+3. **Full API E2E Tests (`api-e2e.test.ts`)** — Health check, `410` on legacy login endpoints, login-free workspace isolation via `x-workspace-id`, profile updates, dashboard stats, conversations CRUD, saved learning CRUD, teacher resources CRUD, and contact form persistence.
+4. **Frontend Typecheck (`tsc --noEmit`)** — Zero TypeScript errors across `web/`.
+
+See [TESTING_REPORT.md](./TESTING_REPORT.md) for the detailed verification report.
 
 ---
 
-## Android PWA Installation & Capacitor APK Packaging
+## Android PWA & Native APK
 
 ### Install as Android PWA (Zero Play Store Friction)
-1. Deploy over HTTPS (or test locally via `localhost` / port-forwarding).
-2. Open SikshaVoice AI in **Chrome on Android**.
-3. Tap **Install App** in the top banner or **Chrome Menu → Add to Home Screen**.
-4. Launches standalone without browser chrome, caches the app shell, and keeps saved explanations readable offline.
+1. Open the deployed HTTPS URL in **Chrome on Android**.
+2. Tap **Install App** in the top banner or **Chrome Menu → Add to Home Screen**.
+3. Launches standalone with Workbox offline caching for the app shell and saved explanations.
 
-### Package as Native Android APK with Capacitor
-
-A compiled APK (`web/public/downloads/SikshaVoice-AI.apk`) is served directly from the web app's **Install App** modal (`/downloads/SikshaVoice-AI.apk`).
-
-To rebuild the signed debug APK after frontend changes (or pointing `VITE_API_BASE_URL` to your deployed Vercel domain):
+### Build Native Android APK with Capacitor
+A pre-built APK is served at `/downloads/SikshaVoice-AI.apk`. To rebuild from source (requires JDK 21 + Android SDK):
 
 ```bash
-# Optional: point mobile APK builds to your Vercel backend URL
+# Optional: point the mobile APK build to your production Vercel API URL
 # export VITE_API_BASE_URL=https://your-project.vercel.app
 npm run build:apk
 ```
 
-What `npm run build:apk` runs automatically:
-1. Builds `web/dist` (`npm run build:web`) and runs `npx cap sync android`.
-2. Ensures `android/app/src/main/AndroidManifest.xml` permissions (`INTERNET`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`) and launcher icons are packaged.
-3. Invokes Android Gradle (`gradlew assembleDebug`) using JDK 21 and the Android SDK.
-4. Outputs the compiled installer to `web/public/downloads/SikshaVoice-AI.apk` and `web/public/downloads/apk-info.json` (plus `web/dist/downloads/`).
-
-Inside the installed Android APK, users can also set or override a custom backend URL under **Profile & Settings → Android App (.apk) & Backend Endpoint**.
+`scripts/build-apk.mjs` compiles `web/dist`, runs `npx cap sync android`, verifies `AndroidManifest.xml` permissions (`INTERNET`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`), runs Gradle `assembleDebug`, and outputs `web/public/downloads/SikshaVoice-AI.apk` + `apk-info.json`.
 
 ---
 
 ## Deployment Guide
 
-### Option A: Deploy Full-Stack + APK on Vercel (Recommended)
+### Option A: Vercel Full-Stack + APK (Recommended)
+`vercel.json` is pre-configured to serve the Vite PWA (`web/dist`), static APK download (`/downloads/SikshaVoice-AI.apk` with `application/vnd.android.package-archive`), and the Express serverless API (`api/index.mjs`):
 
-`vercel.json` is pre-configured to deploy the Vite PWA (`web/dist`), static APK download (`/downloads/SikshaVoice-AI.apk` with `application/vnd.android.package-archive`), and the Express API serverless function (`api/index.mjs`) on a single domain:
-
-1. Import the repository in [Vercel](https://vercel.com/new) (or run `npx vercel deploy --prod` from the project root).
-2. Add these **Environment Variables** in Vercel Project Settings (keep secret keys on the server only — never prefix secrets with `VITE_`):
+1. Import the repository in [Vercel](https://vercel.com/new) (or run `npx vercel deploy --prod`).
+2. Add production environment variables in Vercel Project Settings:
    - `NODE_ENV=production`
    - `STORAGE_DRIVER=supabase`
-   - `FIREBASE_PROJECT_ID=sikshavoice-ai`
-   - `SUPABASE_URL`
-   - `SUPABASE_PUBLISHABLE_KEY`
-   - `SUPABASE_SECRET_KEY`
-   - `SUPABASE_JWKS_URL`
-   - `GEMINI_API_KEY`
-   - `GEMINI_MODEL=gemini-4-hydrogen`
-   - `GEMINI_THINKING_LEVEL=medium`
-   - `GEMINI_TRANSCRIBE_MODEL=gemini-3.5-transcribe`
-   - `GEMINI_TTS_MODEL=gemini-3.8-flash-lite-tts`
-3. In Firebase Authentication Console (`sikshavoice-ai`), add your `*.vercel.app` (and custom) domain under **Authentication → Settings → Authorized domains** so Google and Apple Sign-In popups work on your live Vercel URL.
-4. Deploy! Re-run `VITE_API_BASE_URL=https://your-app.vercel.app npm run build:apk` and redeploy whenever you want newly downloaded APKs pre-configured with your production Vercel URL.
+   - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL`
+   - `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-4-hydrogen`, `GEMINI_THINKING_LEVEL=medium`
+   - `GEMINI_TRANSCRIBE_MODEL=gemini-3.5-transcribe`, `GEMINI_TTS_MODEL=gemini-3.8-flash-lite-tts`
+3. Deploy!
 
-### Option B: Single Node Deployment (Render / Railway / Fly.io / Cloud Run)
-1. Set environment variables (`NODE_ENV=production`, `STORAGE_DRIVER=supabase`, `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `FIREBASE_PROJECT_ID`, `CLIENT_ORIGIN`).
-2. Build command: `npm run install:all && npm run build`
-3. Start command: `npm run start`
+### Option B: Single Node Server (Render / Railway / Fly.io / Cloud Run)
+- **Build Command:** `npm run install:all && npm run build`
+- **Start Command:** `npm run start`
+- **Environment:** `NODE_ENV=production`, `STORAGE_DRIVER=supabase` (or `sqlite` with persistent disk), `GEMINI_API_KEY`, `CLIENT_ORIGIN`.
 
 ### Option C: Firebase Hosting (Frontend PWA) + Node Backend
-1. Configure `VITE_API_BASE_URL=https://your-api-domain.example` in `web/.env` and run `npm run build:web`.
+1. Set `VITE_API_BASE_URL=https://your-api-domain.example` in `web/.env` and run `npm run build:web`.
 2. Copy `.firebaserc.example` to `.firebaserc` with your Firebase project ID.
-3. Deploy static PWA + service worker headers via:
-   ```bash
-   npx -y firebase-tools@latest deploy --only hosting
-   ```
+3. Deploy via `npx -y firebase-tools@latest deploy --only hosting`.
+
+---
+
+## Contributing & Security
+
+- Contributions are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
+- Security controls and vulnerability reporting are documented in [SECURITY.md](./SECURITY.md).
+- Licensed under the [MIT License](./LICENSE).
